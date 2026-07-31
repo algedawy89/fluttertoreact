@@ -1,0 +1,49 @@
+name: Build Flutter APK
+
+# تحديد وقت تشغيل البناء (عند عمل Push أو Pull Request لفرع main)
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      # 1. جلب كود المشروع من GitHub
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # 2. إعداد بيئة Java لبناء تطبيقات الأندرويد
+      - name: Set up Java JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'zulu'
+          java-version: '17'
+
+      # 3. إعداد بيئة Flutter
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          # channel: 'stable'
+          flutter-version: '3.24.4'
+          channel: 'stable'
+          # يمكن تحديد إصدار معين هنا مثل: flutter-version: '3.19.0'
+
+      # 4. تحميل المكتبات والملفات المطلوبة
+      - name: Install dependencies
+        run: flutter pub get
+
+      # 5. بناء ملف الـ APK (نسخة Release)
+      - name: Build APK
+        run: flutter build apk --release --android-skip-build-dependency-validation
+        # run: flutter build apk --release
+
+      # 6. رفع ملف الـ APK كـ Artifact لتتمكن من تحميلة بسهولة
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-release-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
